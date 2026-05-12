@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Twenty Two Media · 30-Day Launch</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080707;
+  --bg1:#0f0e0e;
+  --bg2:#161515;
+  --bg3:#1e1d1d;
+  --border:#272525;
+  --border2:#332f2f;
+  --gold:#C9A84C;
+  --gold2:#E8C670;
+  --gold-dim:rgba(201,168,76,0.15);
+  --text:#F0EDE8;
+  --text2:#9A9390;
+  --text3:#5A5755;
+  --p1:#9B85E8;--p1d:#2D1F5E;--p1bg:#1A1530;
+  --p2:#4ECBA0;--p2d:#0F4535;--p2bg:#0B2B22;
+  --p3:#E5A84C;--p3d:#5E3D0A;--p3bg:#2B1C07;
+  --p4:#60D090;--p4d:#1A4A28;--p4bg:#0D2A17;
+  --radius:10px;
+  --panel-w:420px;
+}
+html{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden}
+button{font-family:'Syne',sans-serif;cursor:pointer;border:none;background:none}
+
+/* ── HEADER ── */
+.header{padding:24px 28px 20px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:20px;position:sticky;top:0;background:var(--bg);z-index:50;backdrop-filter:blur(12px)}
+.header-logo{font-family:'Playfair Display',serif;font-size:15px;color:var(--gold);letter-spacing:.08em;white-space:nowrap}
+.header-title{font-size:12px;color:var(--text3);font-weight:500;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.header-progress{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.prog-track{flex:1;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;min-width:60px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:2px;transition:width .5s ease}
+.prog-pct{font-size:11px;color:var(--gold);font-weight:600;min-width:34px;text-align:right}
+.header-stats{display:flex;gap:16px;flex-shrink:0}
+.stat{text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);line-height:1}
+.stat-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+
+/* ── PHASE LEGEND ── */
+.legend{display:flex;gap:6px;padding:14px 28px;border-bottom:0.5px solid var(--border);flex-wrap:wrap}
+.phase-pill{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.04em;border:0.5px solid transparent;cursor:pointer;transition:all .15s;background:var(--bg1)}
+.phase-pill:hover{border-color:currentColor;opacity:1}
+.phase-dot{width:6px;height:6px;border-radius:50%}
+
+/* ── CALENDAR ── */
+.calendar-wrap{padding:20px 20px 80px}
+.week-row{margin-bottom:12px}
+.week-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;font-weight:600;padding-left:2px;display:flex;align-items:center;gap:8px}
+.week-label-line{flex:1;height:0.5px;background:var(--border)}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media(max-width:640px){
+  .week-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+  .header{padding:16px 16px 14px;gap:12px;flex-wrap:wrap}
+  .header-logo{font-size:13px}
+  .header-stats{gap:10px}
+  .stat-num{font-size:17px}
+  .legend{padding:10px 16px}
+  .calendar-wrap{padding:14px 12px 80px}
+}
+@media(max-width:400px){
+  .week-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ── DAY TILE ── */
+.day-tile{border-radius:var(--radius);border:0.5px solid var(--border);background:var(--bg1);padding:10px 10px 9px;cursor:pointer;position:relative;transition:all .18s;min-height:90px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.day-tile::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;border-radius:var(--radius) var(--radius) 0 0}
+.day-tile.p1::before{background:var(--p1)}
+.day-tile.p2::before{background:var(--p2)}
+.day-tile.p3::before{background:var(--p3)}
+.day-tile.p4::before{background:var(--p4)}
+.day-tile:hover{border-color:var(--border2);background:var(--bg2);transform:translateY(-1px)}
+.day-tile.done{background:var(--bg1);border-color:var(--border)}
+.day-tile.done::after{content:'';position:absolute;inset:0;background:rgba(201,168,76,0.04);pointer-events:none;border-radius:var(--radius)}
+.day-num{font-family:'Playfair Display',serif;font-size:13px;color:var(--text3);line-height:1}
+.day-tile.done .day-num{color:var(--gold)}
+.day-title-text{font-size:10px;color:var(--text2);line-height:1.35;font-weight:500;flex:1}
+.day-tile.done .day-title-text{color:var(--text3)}
+.day-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.day-check{width:16px;height:16px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:8px;color:transparent;flex-shrink:0;transition:all .2s}
+.day-tile.done .day-check{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.day-prog-ring{position:relative;width:20px;height:20px;flex-shrink:0}
+.ring-bg{fill:none;stroke:var(--bg3);stroke-width:2}
+.ring-fill{fill:none;stroke-width:2;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .4s ease}
+.day-note-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0.6;flex-shrink:0}
+.empty-tile{border-radius:var(--radius);min-height:90px;background:var(--bg);border:0.5px solid var(--border);opacity:0.2}
+
+/* ── OVERLAY ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(2px)}
+.overlay.open{opacity:1;pointer-events:all}
+
+/* ── SIDE PANEL ── */
+.panel{position:fixed;top:0;right:0;bottom:0;width:var(--panel-w);max-width:100vw;background:var(--bg1);border-left:0.5px solid var(--border);z-index:101;transform:translateX(100%);transition:transform .3s cubic-bezier(.22,.68,0,1.2);display:flex;flex-direction:column;overflow:hidden}
+.panel.open{transform:translateX(0)}
+@media(max-width:520px){
+  .panel{width:100vw;border-left:none;border-top:0.5px solid var(--border);top:auto;height:92vh;transform:translateY(100%);border-radius:16px 16px 0 0}
+  .panel.open{transform:translateY(0)}
+}
+.panel-header{padding:22px 22px 16px;border-bottom:0.5px solid var(--border);flex-shrink:0;position:relative}
+.panel-phase-badge{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;display:inline-block}
+.panel-day-label{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.panel-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);line-height:1.2}
+.panel-dur{font-size:11px;color:var(--text3);margin-top:6px}
+.panel-close{position:absolute;top:20px;right:20px;width:32px;height:32px;border-radius:50%;background:var(--bg2);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text2);line-height:1;transition:all .15s}
+.panel-close:hover{background:var(--bg3);color:var(--text)}
+.panel-day-prog{padding:12px 22px;border-bottom:0.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.panel-prog-label{font-size:11px;color:var(--text3)}
+.panel-prog-bar{width:140px;height:2px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.panel-prog-fill{height:100%;border-radius:2px;transition:width .3s}
+.panel-body{flex:1;overflow-y:auto;padding:16px 22px 20px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.task-section{margin-bottom:20px}
+.task-section-label{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.task-item{display:flex;gap:10px;margin-bottom:8px;cursor:pointer;padding:9px 10px;border-radius:8px;border:0.5px solid transparent;transition:all .15s;align-items:flex-start}
+.task-item:hover{background:var(--bg2);border-color:var(--border)}
+.task-cb{width:18px;height:18px;border-radius:4px;border:1px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;transition:all .2s;margin-top:1px}
+.task-item.done .task-cb{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.task-info{flex:1;min-width:0}
+.task-dur{font-size:10px;color:var(--text3);margin-bottom:2px;font-weight:600}
+.task-text{font-size:13px;color:var(--text2);line-height:1.5}
+.task-item.done .task-text{color:var(--text3);text-decoration:line-through;opacity:0.6}
+.task-note-box{background:var(--p3bg);border:0.5px solid rgba(229,168,76,0.2);border-radius:8px;padding:10px 12px;margin-top:6px;font-size:12px;color:var(--text2);line-height:1.5}
+.notes-section{margin-top:4px}
+.notes-label{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.notes-ta{width:100%;background:var(--bg2);border:0.5px solid var(--border);border-radius:8px;padding:12px;font-family:'Syne',sans-serif;font-size:13px;color:var(--text);resize:none;min-height:100px;outline:none;transition:border-color .15s;line-height:1.6}
+.notes-ta::placeholder{color:var(--text3)}
+.notes-ta:focus{border-color:var(--gold)}
+.mark-done-btn{width:100%;padding:13px;border-radius:9px;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:all .18s;margin-top:16px;border:1px solid var(--gold)}
+.mark-done-btn.complete{background:var(--gold);color:var(--bg)}
+.mark-done-btn.complete:hover{background:var(--gold2)}
+.mark-done-btn.incomplete{background:transparent;color:var(--gold)}
+.mark-done-btn.incomplete:hover{background:var(--gold-dim)}
+.panel-footer{padding:14px 22px;border-top:0.5px solid var(--border);flex-shrink:0;display:flex;gap:8px}
+.nav-btn{flex:1;padding:10px;border-radius:8px;background:var(--bg2);border:0.5px solid var(--border);color:var(--text2);font-family:'Syne',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.nav-btn:hover:not(:disabled){background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.nav-btn:disabled{opacity:0.3;cursor:not-allowed}
+
+/* ── RESET BUTTON ── */
+.reset-btn{position:fixed;bottom:20px;right:20px;background:var(--bg2);border:0.5px solid var(--border);color:var(--text3);font-size:11px;padding:8px 14px;border-radius:20px;cursor:pointer;font-family:'Syne',sans-serif;transition:all .15s;z-index:40}
+.reset-btn:hover{border-color:var(--border2);color:var(--text2)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.day-tile{animation:fadeUp .3s ease both}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div style="display:flex;flex-direction:column;gap:2px;flex-shrink:0">
+    <div class="header-logo">Twenty Two Media</div>
+    <div class="header-title">30-Day Launch Plan</div>
+  </div>
+  <div class="header-progress">
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="prog-pct" id="progPct">0%</div>
+  </div>
+  <div class="header-stats">
+    <div class="stat"><div class="stat-num" id="statDone">0</div><div class="stat-lbl">Done</div></div>
+    <div class="stat"><div class="stat-num" id="statLeft">30</div><div class="stat-lbl">Left</div></div>
+  </div>
+</header>
+
+<div class="legend" id="legend"></div>
+<div class="calendar-wrap" id="calendar"></div>
+
+<div class="overlay" id="overlay" onclick="closePanel()"></div>
+<div class="panel" id="panel">
+  <div class="panel-header">
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-phase-badge" id="phaseBadge"></div>
+    <div class="panel-day-label" id="panelDayLabel"></div>
+    <div class="panel-title" id="panelTitle"></div>
+    <div class="panel-dur" id="panelDur"></div>
+  </div>
+  <div class="panel-day-prog">
+    <div class="panel-prog-label" id="panelProgLabel">0 of 0 tasks</div>
+    <div class="panel-prog-bar"><div class="panel-prog-fill" id="panelProgFill" style="width:0%"></div></div>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+  <div class="panel-footer">
+    <button class="nav-btn" id="btnPrev" onclick="navDay(-1)">← Prev</button>
+    <button class="nav-btn" id="btnNext" onclick="navDay(1)">Next →</button>
+  </div>
+</div>
+
+<button class="reset-btn" onclick="confirmReset()">Reset Progress</button>
+
+<script>
+const PHASES=[
+  {n:"Foundation",c:"--p1",bg:"--p1bg",days:[1,7]},
+  {n:"Portfolio",c:"--p2",bg:"--p2bg",days:[8,14]},
+  {n:"Outreach",c:"--p3",bg:"--p3bg",days:[15,21]},
+  {n:"Close",c:"--p4",bg:"--p4bg",days:[22,30]}
+];
+
+const PLAN=[
+{d:1,t:"Social media repositioning",dur:"3 hrs",tasks:[
+  {t:"Archive or hide every non-real-estate post on your business Instagram. Your page must only reflect real estate when an agent visits.",dur:"45 min"},
+  {t:"Rewrite your Instagram bio: 'Real estate reels · Durban, PMB & Ballito · DM to book a shoot.'",dur:"45 min"},
+  {t:"Update your profile photo to a clean professional headshot. Redesign your highlights covers in Canva (free templates available).",dur:"30 min"},
+  {t:"Brainstorm 10 content ideas for your own page: your process, your equipment, and your perspective as a real estate creator.",dur:"1 hr"}
+],note:"Goal: any agent visiting your page today immediately understands exactly what you do."},
+{d:2,t:"Build your digital offer page",dur:"3 hrs",tasks:[
+  {t:"Create a free Notion page as your temporary website: packages, pricing, what's included, your WhatsApp link, and a 'How to book' section. Every outreach message links here.",dur:"1.5 hr"},
+  {t:"Set up WhatsApp Business with a professional display name, profile photo, business description, and auto away/greeting messages.",dur:"30 min"},
+  {t:"Confirm your payment method — bank transfer, SnapScan, or Yoco. Add details to the Notion page.",dur:"30 min"},
+  {t:"Design a one-page package menu PDF in Canva: logo, packages, prices, inclusions, contact. Attach to the Notion page.",dur:"30 min"}
+],note:"This Notion page IS your website for now. Every link you send in outreach points here."},
+{d:3,t:"Finalize packages and pricing",dur:"2 hrs",tasks:[
+  {t:"Lock in your three packages: New Agent Setup (R4,500–R5,500), Agent Growth (R8,000/month), Area Domination (R15,000/month). These are your prices. Stop second-guessing them.",dur:"45 min"},
+  {t:"Write one outcome-focused paragraph per package — what the agent GETS and how it HELPS THEM, not what you technically do.",dur:"45 min"},
+  {t:"Add finalized packages to your Notion page. Test it on your phone as if you were an agent seeing it for the first time.",dur:"30 min"}
+]},
+{d:4,t:"Create first personal brand content",dur:"3 hrs",tasks:[
+  {t:"Write a 30-second script: who you are, what you offer, why KZN agents need this. Conversational, not salesy.",dur:"30 min"},
+  {t:"Film 2 talking head reels: (1) your introduction and offer, (2) why short-form video is changing how agents attract buyers.",dur:"1 hr"},
+  {t:"Edit both in CapCut or Premiere: captions, clean cuts, good audio, under 60 seconds each.",dur:"1 hr"},
+  {t:"Write strong captions with hashtags: #realestatereels #durbancontent #realestatemarketing #kznproperty",dur:"30 min"}
+],note:"This content positions you as a real estate creator before you've shot your first property."},
+{d:5,t:"Post, engage, and build target list",dur:"2.5 hrs",tasks:[
+  {t:"Post your first talking head reel with a caption that clearly states the problem you solve for agents.",dur:"30 min"},
+  {t:"Spend 1 hour genuinely engaging with 15 real estate agent profiles — leave specific, thoughtful comments that show you watched their content.",dur:"1 hr"},
+  {t:"Build a Google Sheet with 30 agents in Durban, PMB, and Ballito: full name, phone number, Instagram handle, agency, follower count.",dur:"1 hr"}
+],note:"Every comment you leave today makes your outreach next week warmer. This is pre-selling."},
+{d:6,t:"Write your outreach scripts",dur:"2 hrs",tasks:[
+  {t:"Write your Instagram DM template: reference something specific about their content, introduce yourself, ask a curiosity question. Under 5 lines. No pitch yet.",dur:"45 min"},
+  {t:"Write your WhatsApp follow-up template: include your Notion link, invite them to explore your packages.",dur:"45 min"},
+  {t:"Write your warm contact call script: sounds like catching up, not selling. Mention the upcoming Ballito shoot. Ask if they know anyone who could benefit.",dur:"30 min"}
+],note:"Rule: the DM always comes before the call. Never cold call someone with zero prior context."},
+{d:7,t:"Prepare for the Ballito shoot",dur:"2 hrs",tasks:[
+  {t:"Confirm shoot date, time, and address with the agent. Get any specific requests she has for the content.",dur:"30 min"},
+  {t:"Write your shot list: 5 interior angles, 3 exterior, 3 drone sequences, 5 detail/lifestyle shots. Save as your standard shoot checklist.",dur:"30 min"},
+  {t:"Charge all batteries (camera, drone, gimbal), format memory cards, pack kit, run the checklist.",dur:"30 min"},
+  {t:"Study 5 high-quality international property reels for visual inspiration. Save your favourites as editing reference.",dur:"30 min"}
+],note:"The Ballito shoot IS your entire portfolio right now. Treat it like a R50,000 paid job."},
+{d:8,t:"Pre-shoot planning and communication",dur:"2 hrs",tasks:[
+  {t:"Message the agent: confirm schedule, ask what features she most wants highlighted, and let her know she'll receive 2 finished reels.",dur:"30 min"},
+  {t:"Plan your three reel concepts: (1) Full property showcase (2) Drone cinematic highlights (3) Behind-the-shoot reel for your own Instagram.",dur:"1 hr"},
+  {t:"Choose and bookmark music for each reel on Instagram/TikTok so you're not searching during editing.",dur:"30 min"}
+]},
+{d:9,t:"Equipment test and final prep",dur:"1.5 hrs",tasks:[
+  {t:"Do a rehearsal shoot at home — practice gimbal moves, test drone flight, confirm all camera settings are correct.",dur:"30 min"},
+  {t:"Check the weather forecast for shoot day. Overcast is ideal. Reschedule if rain or harsh midday sun is expected.",dur:"30 min"},
+  {t:"Lay out your full kit against your Day 7 checklist. This pre-shoot ritual runs before every future job.",dur:"30 min"}
+],note:"Discovering an equipment problem on shoot day costs you the client relationship. Rehearse."},
+{d:10,t:"Execute the Ballito shoot",dur:"Full day",tasks:[
+  {t:"Arrive 15 minutes early. Walk through the full property before shooting. Identify the best light, hero angles, and premium details.",dur:"Arrival"},
+  {t:"Shoot everything: every room, exterior angles, full drone sequences, detail shots (fixtures, finishes, pool, views). Get 3x more footage than you think you need.",dur:"3–4 hrs"},
+  {t:"Film yourself behind the scenes on your phone — setup, drone flying, walking through the property. This becomes Day 13 Instagram content.",dur:"30 min"},
+  {t:"Review footage on-site and confirm you have everything you need before leaving. You cannot easily return to reshoot.",dur:"Before leaving"}
+],note:"You only get one chance at this. Overshoot. Always."},
+{d:11,t:"Edit reel 1 — Property showcase",dur:"4 hrs",tasks:[
+  {t:"Import all footage, organize into folders by room/exterior/drone/detail, and review everything before touching the timeline.",dur:"30 min"},
+  {t:"Edit the property showcase reel: 60–90 seconds, best angles, music-synced cuts, smooth transitions, text overlays for property details.",dur:"2.5 hrs"},
+  {t:"Export and watch it on your phone as an agent would. If you're proud of it, it's ready.",dur:"1 hr"}
+]},
+{d:12,t:"Edit reel 2 — Drone cinematic",dur:"4 hrs",tasks:[
+  {t:"Edit the drone highlights reel: 30–60 seconds, best aerial sequences, cinematic feel, location text overlay (Ballito, KZN).",dur:"3 hrs"},
+  {t:"Create a 15-second teaser cut of the property reel — this short preview hooks agents in future outreach messages.",dur:"1 hr"}
+]},
+{d:13,t:"Deliver and post strategically",dur:"2 hrs",tasks:[
+  {t:"Upload both reels to Google Drive or WeTransfer. Send the agent a professional delivery message — even though it's free, deliver like you charged full price.",dur:"30 min"},
+  {t:"Edit your behind-the-scenes footage into a 30–45 second reel for your own Instagram.",dur:"30 min"},
+  {t:"Post the BTS reel with a caption about the Ballito experience. Tag the agent if she agrees.",dur:"30 min"},
+  {t:"Ask the agent for a written WhatsApp testimonial. Ask permission to post the property reels on your page.",dur:"30 min"}
+],note:"Her written testimonial is worth as much as the reel itself at this stage."},
+{d:14,t:"Leverage and amplify the content",dur:"2 hrs",tasks:[
+  {t:"Post the property reel on Instagram with a strong caption about craft, location, and what great real estate content looks like.",dur:"30 min"},
+  {t:"Update your Notion offer page with the Ballito reel link and the agent's testimonial under 'Recent work.'",dur:"30 min"},
+  {t:"Send the reel link via WhatsApp to your top 5 warm real estate contacts — 'Just finished this shoot in Ballito, thought you'd appreciate it. I've officially launched my real estate reel service.'",dur:"1 hr"}
+],note:"This is your soft launch. The work speaks for itself now."},
+{d:15,t:"Map your warm real estate contacts",dur:"2 hrs",tasks:[
+  {t:"Write out every person you know in real estate: agents, photographers, developers, property managers, mortgage brokers. Name, number, relationship type.",dur:"1 hr"},
+  {t:"Prioritize into A (close, likely to refer), B (know them, could be receptive), C (loose connection).",dur:"30 min"},
+  {t:"Write a personalized opening line for each A-list contact that references your shared history or something specific about them.",dur:"30 min"}
+],note:"Warm outreach converts at 30–40x the rate of cold. This list is your most valuable asset right now."},
+{d:16,t:"A-list warm outreach",dur:"3 hrs",tasks:[
+  {t:"Send every A-list contact a personal WhatsApp with the Ballito reel. Tell them you've launched. Ask if they or anyone they know could benefit. Ask if they're open to a quick chat.",dur:"2 hrs"},
+  {t:"Follow up with anyone from Day 14 who opened your message but hasn't replied.",dur:"1 hr"}
+]},
+{d:17,t:"B-list outreach + Instagram DMs",dur:"3 hrs",tasks:[
+  {t:"Send B-list contacts a warm but slightly less personal message — reference your Ballito work and attach the reel link.",dur:"1 hr"},
+  {t:"Start Instagram DM outreach: 10 DMs per day to agents from your research list. Mention something specific about their listing or profile. No pitch — just open a conversation.",dur:"1 hr"},
+  {t:"Post your second piece of personal brand content this week — a reel about your process or what makes a great property shoot.",dur:"1 hr"}
+]},
+{d:18,t:"Follow up and track everything",dur:"3 hrs",tasks:[
+  {t:"Follow up with every warm contact who read your message but hasn't replied — 'Hey, just checking if you had a chance to watch that reel?' is enough.",dur:"1 hr"},
+  {t:"Reply to every Instagram DM response with genuine engagement. Keep conversations going before you mention your services.",dur:"1 hr"},
+  {t:"Update your Google Sheet tracker: who responded, who's interested, who asked to chat, who said no. Your pipeline lives here.",dur:"1 hr"}
+],note:"Track everything. You cannot manage a pipeline you can't see."},
+{d:19,t:"Continue DMs + first warm phone calls",dur:"3 hrs",tasks:[
+  {t:"Send 10 new Instagram DMs to fresh agents from your research list.",dur:"1 hr"},
+  {t:"Call 5 agents who have already responded to your DMs or warm messages — these are warm calls, not cold. Use your call script.",dur:"1.5 hrs"},
+  {t:"Within 30 minutes of each call, send a WhatsApp follow-up with your Notion link and package PDF.",dur:"30 min"}
+]},
+{d:20,t:"Content day + sustained engagement",dur:"2.5 hrs",tasks:[
+  {t:"Post your third reel of the week — a breakdown of what goes into a property reel, or a comparison of strong vs weak real estate content.",dur:"1 hr"},
+  {t:"Continue DMs and follow-ups from earlier in the week.",dur:"1 hr"},
+  {t:"30 minutes of active Instagram engagement: comment on agent posts, reply to their stories, increase your presence in their feeds.",dur:"30 min"}
+]},
+{d:21,t:"Weekly pipeline review",dur:"1.5 hrs",tasks:[
+  {t:"Review your tracker: how many contacted, how many responded, how many actively interested, who are your top 3 warmest leads?",dur:"1 hr"},
+  {t:"Plan your specific follow-up approach for each of your top 3 leads going into Week 4. Know exactly what you'll say and when.",dur:"30 min"}
+],note:"You should have 2–3 warm interested people by now. If not — adjust the message, not the effort."},
+{d:22,t:"Intensive follow-up on hot leads",dur:"3 hrs",tasks:[
+  {t:"Call your top 3 warmest leads. Ask directly: 'Do you have a listing coming up that you'd want to use video for?' Make it easy for them to say yes.",dur:"1.5 hrs"},
+  {t:"Send a value-add WhatsApp to warm-but-not-hot leads — a stat or insight about how video increases property enquiries.",dur:"1 hr"},
+  {t:"Send 10 new Instagram DMs to keep the top of your pipeline full.",dur:"30 min"}
+]},
+{d:23,t:"Position the entry offer for hesitant leads",dur:"3 hrs",tasks:[
+  {t:"For any lead who's interested but not ready to commit monthly, position the New Agent Setup (R4,500–R5,500) as the natural first step — not a discount, but the right entry point.",dur:"1.5 hrs"},
+  {t:"For any lead with a specific listing coming up, offer the single property reel (R2,500–R3,500) as a low-risk trial.",dur:"1 hr"},
+  {t:"Post your weekly content — keep showing up on social media regardless of what's happening in outreach.",dur:"30 min"}
+]},
+{d:24,t:"Book discovery calls",dur:"2 hrs",tasks:[
+  {t:"For every interested lead, propose a 15-minute 'quick chat' — lower barrier, easier yes. On the call: ask about their social media, upcoming listings, and goals. Listen 70%, talk 30%.",dur:"1.5 hrs"},
+  {t:"Send a personalized WhatsApp follow-up within 1 hour of each call, referencing something specific they said.",dur:"30 min"}
+]},
+{d:25,t:"Send tailored proposals",dur:"2 hrs",tasks:[
+  {t:"Send each interested lead a specific recommendation referencing their exact situation: 'Based on what you shared — 2 listings/month and want to build your personal brand — I'd recommend the Agent Growth Package because...'",dur:"1.5 hrs"},
+  {t:"Follow up with any lead who received a proposal yesterday but hasn't responded.",dur:"30 min"}
+],note:"Personalized proposals close 3–4x better than generic ones. Always reference their specific situation."},
+{d:26,t:"Handle objections and close",dur:"2.5 hrs",tasks:[
+  {t:"'Too expensive': offer the single reel as a starting point, or a first shoot at slight discount in exchange for a written testimonial.",dur:"1 hr"},
+  {t:"'Let me think about it': give a specific follow-up date ('I'll check in Thursday') and send value in the meantime. Present, not pushy.",dur:"1 hr"},
+  {t:"'Yes': get deposit confirmed and shoot date locked immediately. Momentum is everything — don't let a yes cool down.",dur:"30 min"}
+]},
+{d:27,t:"Confirm bookings and keep pipeline flowing",dur:"2 hrs",tasks:[
+  {t:"Once booked: send a professional confirmation WhatsApp with shoot date, time, address, what to prepare, and your payment details.",dur:"30 min"},
+  {t:"Continue outreach: 10 new DMs, follow up on leads who've gone quiet. The pipeline never stops.",dur:"1 hr"},
+  {t:"If no booking yet: go back to your warmest lead and make it a scheduling question — 'I have Tuesday or Thursday open, which works better?' — not a sales conversation.",dur:"30 min"}
+]},
+{d:28,t:"Client onboarding prep",dur:"2 hrs",tasks:[
+  {t:"Create a simple pre-shoot onboarding message: what the client needs to prepare, what you'll deliver, turnaround time, and your shoot-day WhatsApp number.",dur:"1 hr"},
+  {t:"Prepare your shot list and reel concept plan for the confirmed client's specific property.",dur:"30 min"},
+  {t:"Post your weekly content — a reel about your planning process or what makes a shoot day run perfectly.",dur:"30 min"}
+],note:"A professional onboarding experience confirms the agent made the right decision."},
+{d:29,t:"Full pipeline review and refinement",dur:"2 hrs",tasks:[
+  {t:"Review your full 30-day tracker: Booked, Warm (still following up), Cold (no response), Not interested. Your Warm list IS your Month 2 priority.",dur:"1 hr"},
+  {t:"Identify what worked: which outreach method got the best responses? Which message resonated most? Double down on that in Month 2.",dur:"30 min"},
+  {t:"Write 3 things you'd do differently and 3 things you're carrying into Month 2.",dur:"30 min"}
+]},
+{d:30,t:"Day 30 — Measure and set Month 2 goals",dur:"1 hr",tasks:[
+  {t:"Target check: 1 paid booking confirmed. If yes — deliver it perfectly and use it to land the next 3. If not yet — you have a foundation, a portfolio, a process, and a warm pipeline. Month 2 is where it converts.",dur:"30 min"},
+  {t:"Set Month 2 goals: 3 paying clients, 1 retainer conversation opened, 3 posts per week consistently, 10 DMs per day sustained.",dur:"30 min"}
+],note:"Day 30 is not the finish line. It is the end of your cold start. Everything from here is momentum."}
+];
+
+const WEEKS=[
+  {label:"Week 1 — Foundation",days:[1,2,3,4,5,6,7],phase:0},
+  {label:"Week 2 — Portfolio",days:[8,9,10,11,12,13,14],phase:1},
+  {label:"Week 3 — Outreach",days:[15,16,17,18,19,20,21],phase:2},
+  {label:"Week 4 — Close (Part 1)",days:[22,23,24,25,26,27,28],phase:3},
+  {label:"Week 5 — Close (Part 2)",days:[29,30,null,null,null,null,null],phase:3}
+];
+
+const PC=["p1","p2","p3","p4"];
+const PHASE_VARS=[["--p1","--p1bg"],["--p2","--p2bg"],["--p3","--p3bg"],["--p4","--p4bg"]];
+
+function getPhaseIdx(d){
+  if(d<=7)return 0;if(d<=14)return 1;if(d<=21)return 2;return 3;
+}
+
+const SK="ttm_plan_v2";
+let STATE={tasks:{},notes:{}};
+function load(){try{const s=localStorage.getItem(SK);if(s)STATE=JSON.parse(s);}catch(e){}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(STATE));}catch(e){}}
+load();
+
+function isDayDone(d){
+  const day=PLAN[d-1];
+  const done=STATE.tasks[d]||[];
+  return done.length===day.tasks.length;
+}
+function getDayPct(d){
+  const day=PLAN[d-1];
+  if(!day.tasks.length)return 0;
+  const done=(STATE.tasks[d]||[]).length;
+  return Math.round(done/day.tasks.length*100);
+}
+function getTotalDone(){return PLAN.filter(d=>isDayDone(d.d)).length;}
+function getTotalTaskDone(){let t=0;PLAN.forEach(d=>{t+=(STATE.tasks[d.d]||[]).length;});return t;}
+function getTotalTasks(){return PLAN.reduce((a,d)=>a+d.tasks.length,0);}
+
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+function updateHeader(){
+  const done=getTotalDone();
+  const tdone=getTotalTaskDone();
+  const ttotal=getTotalTasks();
+  const pct=Math.round(tdone/ttotal*100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progPct').textContent=pct+'%';
+  document.getElementById('statDone').textContent=done;
+  document.getElementById('statLeft').textContent=30-done;
+}
+
+function renderLegend(){
+  const el=document.getElementById('legend');
+  el.innerHTML=PHASES.map((p,i)=>`
+    <div class="phase-pill" style="color:var(${PHASE_VARS[i][0]})">
+      <div class="phase-dot" style="background:var(${PHASE_VARS[i][0]})"></div>
+      ${p.n} · Days ${p.days[0]}–${p.days[1]}
+    </div>
+  `).join('');
+}
+
+function renderCalendar(){
+  const el=document.getElementById('calendar');
+  el.innerHTML=WEEKS.map((w,wi)=>{
+    const tiles=w.days.map((d,di)=>{
+      if(!d)return`<div class="empty-tile" style="animation-delay:${di*0.04}s"></div>`;
+      const day=PLAN[d-1];
+      const pi=getPhaseIdx(d);
+      const done=isDayDone(d);
+      const pct=getDayPct(d);
+      const hasNote=!!(STATE.notes[d]&&STATE.notes[d].trim());
+      const circum=2*Math.PI*7;
+      const offset=circum*(1-pct/100);
+      const pvar=PHASE_VARS[pi];
+      return`<div class="day-tile ${PC[pi]}${done?' done':''}" onclick="openDay(${d})" style="animation-delay:${(wi*7+di)*0.025}s">
+        <div class="day-num">Day ${d}</div>
+        <div class="day-title-text">${day.t}</div>
+        <div class="day-footer">
+          ${pct>0&&!done?`<svg class="day-prog-ring" viewBox="0 0 20 20"><circle class="ring-bg" cx="10" cy="10" r="7"/><circle class="ring-fill" cx="10" cy="10" r="7" stroke="var(${pvar[0]})" stroke-dasharray="${circum}" stroke-dashoffset="${offset}"/></svg>`:
+            done?`<div class="day-check">✓</div>`:`<div style="width:16px;height:16px;border-radius:50%;border:1px solid var(--border2)"></div>`}
+          ${hasNote?`<div class="day-note-dot"></div>`:''}
+        </div>
+      </div>`;
+    }).join('');
+    return`<div class="week-row">
+      <div class="week-label">${w.label}<div class="week-label-line"></div></div>
+      <div class="week-grid">${tiles}</div>
+    </div>`;
+  }).join('');
+}
+
+let curDay=null;
+
+function openDay(d){
+  curDay=d;
+  const day=PLAN[d-1];
+  const pi=getPhaseIdx(d);
+  const pvar=PHASE_VARS[pi];
+  const pname=PHASES[pi].n;
+
+  document.getElementById('phaseBadge').textContent=pname+' Phase';
+  document.getElementById('phaseBadge').style.color=`var(${pvar[0]})`;
+  document.getElementById('panelDayLabel').textContent=`Day ${d} of 30`;
+  document.getElementById('panelTitle').textContent=day.t;
+  document.getElementById('panelDur').textContent='Estimated time · '+day.dur;
+
+  const doneTasks=STATE.tasks[d]||[];
+  const total=day.tasks.length;
+  const done=doneTasks.length;
+  document.getElementById('panelProgLabel').textContent=`${done} of ${total} tasks done`;
+  document.getElementById('panelProgFill').style.width=Math.round(done/total*100)+'%';
+  document.getElementById('panelProgFill').style.background=`var(${pvar[0]})`;
+
+  const body=document.getElementById('panelBody');
+  body.innerHTML=`
+    <div class="task-section">
+      <div class="task-section-label">Tasks for today</div>
+      ${day.tasks.map((t,i)=>{
+        const td=doneTasks.includes(i);
+        return`<div class="task-item${td?' done':''}" onclick="toggleTask(${d},${i})">
+          <div class="task-cb" style="${td?`background:var(${pvar[0]});border-color:var(${pvar[0]});color:var(--bg)`:''}">✓</div>
+          <div class="task-info">
+            <div class="task-dur">${t.dur}</div>
+            <div class="task-text">${t.t}</div>
+          </div>
+        </div>`;
+      }).join('')}
+      ${day.note?`<div class="task-note-box">↳ ${day.note}</div>`:''}
+    </div>
+    <div class="notes-section">
+      <div class="notes-label">Your notes</div>
+      <textarea class="notes-ta" id="notesTA" placeholder="Add notes, ideas, or reflections for this day..." oninput="saveNote(${d})">${STATE.notes[d]||''}</textarea>
+    </div>
+    <button class="mark-done-btn ${isDayDone(d)?'complete':'incomplete'}" id="markBtn" onclick="toggleDayDone(${d})">
+      ${isDayDone(d)?'✓ Day Complete — Undo':'Mark Day as Complete'}
+    </button>
+  `;
+
+  document.getElementById('btnPrev').disabled=d<=1;
+  document.getElementById('btnNext').disabled=d>=30;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+  body.scrollTop=0;
+}
+
+function toggleTask(d,i){
+  if(!STATE.tasks[d])STATE.tasks[d]=[];
+  const arr=STATE.tasks[d];
+  const idx=arr.indexOf(i);
+  if(idx>-1)arr.splice(idx,1);else arr.push(i);
+  save();
+  renderCalendar();
+  updateHeader();
+  openDay(d);
+}
+
+function toggleDayDone(d){
+  const day=PLAN[d-1];
+  const total=day.tasks.length;
+  if(isDayDone(d)){
+    STATE.tasks[d]=[];
+  }else{
+    STATE.tasks[d]=[...Array(total).keys()];
+  }
+  save();
+  renderCalendar();
+  updateHeader();
+  openDay(d);
+}
+
+function saveNote(d){
+  const val=document.getElementById('notesTA').value;
+  if(!STATE.notes)STATE.notes={};
+  STATE.notes[d]=val;
+  save();
+  renderCalendar();
+}
+
+function navDay(dir){
+  const next=curDay+dir;
+  if(next>=1&&next<=30)openDay(next);
+}
+
+function closePanel(){
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('panel').classList.remove('open');
+  curDay=null;
+}
+
+function confirmReset(){
+  if(confirm('Reset all progress and notes? This cannot be undone.')){
+    STATE={tasks:{},notes:{}};
+    save();
+    renderCalendar();
+    updateHeader();
+    closePanel();
+  }
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&curDay)closePanel();
+  if(e.key==='ArrowRight'&&curDay&&curDay<30)navDay(1);
+  if(e.key==='ArrowLeft'&&curDay&&curDay>1)navDay(-1);
+});
+
+renderLegend();
+renderCalendar();
+updateHeader();
+</script>
+</body>
+</html>
